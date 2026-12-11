@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  password      String
+  tokenVersion  Int            @default(0)
+  role          Role           @default(EMPLOYEE)
+  isActive      Boolean        @default(true)
+  departmentId  String?
+  department    Department?    @relation(fields: [departmentId], references: [id])
+  requests      Request[]
+  approvals     Approval[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([departmentId])
+}
+
+model RequestType {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+  requests    Request[]
+  workflows   Workflow[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Workflow {
+  id            String         @id @default(uuid())
+  name          String
+  description   String?
+  isActive      Boolean        @default(true)
+  requestTypeId String
+  requestType   RequestType    @relation(fields: [requestTypeId], references: [id])
+  steps         WorkflowStep[]
+  requests      Request[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([requestTypeId])
+}
+
+model WorkflowStep {
+  id           String     @id @default(uuid())
+  workflowId   String
+  stepOrder    Int
+  approverRole Role
+  workflow     Workflow   @relation(fields: [workflowId], references: [id])
+  approvals    Approval[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([workflowId, stepOrder])
+}
+
+model Request {
+  id            String        @id @default(uuid())
+  title         String
+  description   String
+  status        RequestStatus @default(PENDING)
+  userId        String
+  requestTypeId String
+  workflowId    String
+  currentStep   Int           @default(1)
+  user          User          @relation(fields: [userId], references: [id])
+  requestType   RequestType   @relation(fields: [requestTypeId], references: [id])
+  workflow      Workflow      @relation(fields: [workflowId], references: [id])
+  approvals     Approval[]
+  notifications Notification[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([userId, status])
+  @@index([workflowId])
+  @@index([requestTypeId])
+}
+
+model Approval {
+  id             String         @id @default(uuid())
+  requestId      String
+  approverId     String
+  workflowStepId String
+  status         ApprovalStatus @default(PENDING)
+  comment        String?
+  decidedAt      DateTime?
+  request        Request        @relation(fields: [requestId], references: [id])
+  approver       User           @relation(fields: [approverId], references: [id])
+  workflowStep   WorkflowStep   @relation(fields: [workflowStepId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([requestId, workflowStepId])
+  @@index([approverId, status])
+}
+
+enum NotificationType {
+  GENERAL
+  REQUEST_SUBMITTED
+  APPROVAL_ASSIGNED
+  STEP_APPROVED
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  REQUEST_CANCELLED
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  requestId String?
+  type      NotificationType @default(GENERAL)
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  user      User             @relation(fields: [userId], references: [id])
+  request   Request?         @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt, id])
+  @@index([requestId])
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+}
+
+model AuditLog {
+  id        String       @id @default(uuid())
+  userId    String?
+  actorRole Role?
+  action    String
+  entity    String
+  entityId  String?
+  outcome   AuditOutcome @default(SUCCESS)
+  details   Json?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt DateTime     @default(now())
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([createdAt, id])
+  @@index([action, createdAt])
+}
