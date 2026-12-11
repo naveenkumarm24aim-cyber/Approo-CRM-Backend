@@ -1,0 +1,65 @@
+# Approo Backend - Docker build context policy
+
+# Default deny: exclude everything
+**
+
+# Build configuration
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!tsconfig.json
+!prisma7.config.ts
+
+# Application source
+!src/
+!src/**
+
+# Prisma schema and migrations
+!prisma/
+!prisma/**
+
+# API runtime documentation
+!docs/
+!docs/openapi.json
+
+# Never include local environment files
+**/.env
+**/.env.*
+**/.npmrc
+
+# Exclude private keys and credentials
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.credentials
+**/*credentials*.xml
+
+# Exclude local dependencies and generated artifacts
+**/node_modules
+**/dist
+**/coverage
+src/generated
+
+# Exclude Git and local development tooling
+**/.git
+**/.agents
+**/.claude
+**/.windsurf
+**/.vscode
+**/.idea
+
+# Exclude temporary files and backups
+**/*.log
+**/*.bak
+**/*.backup
+**/*.dump
+**/*.zip
+**/*.tmp
+**/.DS_Store
+**/Thumbs.db
+
+# Exclude temporary documentation artifacts
+docs/.verification-*
+docs/openapi.candidate.json
