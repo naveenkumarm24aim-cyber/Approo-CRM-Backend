@@ -10,3 +10,6 @@ coverage/
 Thumbs.db
 
 /src/generated/prisma
+
+# Docker environment template
+!/.env.docker.example
