@@ -246,7 +246,9 @@ try {
 
     testFiles.unshift(
       "tests/unit/security.test.mjs",
-      "tests/unit/validation.test.mjs"
+      "tests/unit/validation.test.mjs",
+      "tests/unit/environment-error.test.mjs",
+      "tests/unit/http-security.test.mjs"
     );
 
     coverageArgs.push(
@@ -254,8 +256,6 @@ try {
       "--test-coverage-include=src/**/*.ts",
       "--test-coverage-include=src/*.ts",
       "--test-coverage-exclude=src/generated/**",
-      "--test-reporter=spec",
-      "--test-reporter-destination=stdout",
       "--test-reporter=lcov",
       "--test-reporter-destination=coverage/lcov.info",
       "--test-reporter=./tests/helpers/coverage-reporter.mjs",
@@ -292,6 +292,49 @@ try {
       timeout: 180000
     }
   );
+
+  if (coverageMode) {
+    const report = JSON.parse(
+      fs.readFileSync("coverage/summary.json", "utf8")
+    );
+
+    console.log("\nAPPROO COVERAGE SUMMARY");
+    console.log("======================");
+    console.log("Total tests:", report.tests.tests);
+    console.log("Passed:", report.tests.passed);
+    console.log("Failed:", report.tests.failed);
+    console.log("Skipped:", report.tests.skipped);
+    console.log("Cancelled:", report.tests.cancelled);
+
+    console.log(
+      "Line coverage:",
+      report.totals.coveredLinePercent.toFixed(2) + "%"
+    );
+
+    console.log(
+      "Branch coverage:",
+      report.totals.coveredBranchPercent.toFixed(2) + "%"
+    );
+
+    console.log(
+      "Function coverage:",
+      report.totals.coveredFunctionPercent.toFixed(2) + "%"
+    );
+
+    assert.equal(report.success, true);
+    assert.equal(report.tests.failed, 0);
+    assert.equal(report.tests.skipped, 0);
+    assert.equal(report.tests.cancelled, 0);
+    assert.ok(report.tests.tests >= 167);
+
+    assert.ok(report.totals.totalLineCount > 0);
+    assert.ok(report.totals.totalBranchCount > 0);
+    assert.ok(report.totals.totalFunctionCount > 0);
+
+    assert.ok(report.totals.coveredLinePercent >= 95);
+    assert.ok(report.totals.coveredBranchPercent >= 85);
+    assert.ok(report.totals.coveredFunctionPercent >= 95);
+  }
 
   assert.equal(
     result.status,

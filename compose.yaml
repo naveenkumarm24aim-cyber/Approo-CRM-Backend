@@ -2,8 +2,23 @@ name: approo-local
 
 services:
   db:
-    image: postgres:18
+    image: approo-postgres:18-clean
+    pull_policy: never
     restart: "no"
+    user: "999:999"
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /run/postgresql:rw,noexec,nosuid,nodev,size=16m,uid=999,gid=999,mode=3775
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 256
 
     environment:
       POSTGRES_DB: approo_docker_db
@@ -43,7 +58,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "5000"
-      DATABASE_URL: "postgresql://approo_docker_runtime:${APPROO_DOCKER_DB_RUNTIME_PASSWORD:?Docker runtime database password required}@db:5432/approo_docker_db"
+      DATABASE_URL: "postgresql://approo_app_runtime:${APPROO_DOCKER_DB_RUNTIME_PASSWORD:?Docker runtime database password required}@db:5432/approo_app_db"
       JWT_SECRET: ${APPROO_DOCKER_JWT_SECRET:?Docker JWT secret required}
       CORS_ALLOWED_ORIGINS: "${APPROO_DOCKER_CORS_ALLOWED_ORIGINS:-}"
 

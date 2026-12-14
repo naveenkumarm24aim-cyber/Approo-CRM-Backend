@@ -9,7 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --import tsx --test tests/unit/security.test.mjs tests/unit/validation.test.mjs",
+    "test:unit": "node --import tsx --test tests/unit/security.test.mjs tests/unit/validation.test.mjs tests/unit/environment-error.test.mjs tests/unit/http-security.test.mjs",
     "test:integration": "node tests/run-integration.mjs",
     "test:all": "npm run test:unit && npm run test:integration",
     "test:coverage": "node tests/run-integration.mjs --coverage"
