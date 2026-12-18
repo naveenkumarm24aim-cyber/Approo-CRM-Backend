@@ -1,4 +1,7 @@
 import "dotenv/config";
+import { resolveSecretSource } from "./secret-reader.js";
+
+export const JWT_MINIMUM_BYTES = 32;
 
 export interface EnvironmentConfig {
   readonly DATABASE_URL: string;
@@ -11,14 +14,44 @@ export interface EnvironmentConfig {
 export function parseEnvironment(
   source: NodeJS.ProcessEnv
 ): EnvironmentConfig {
-  const databaseUrl = source.DATABASE_URL ?? "";
-  const jwtSecret = source.JWT_SECRET ?? "";
+  let databaseUrl = "";
+  let jwtSecret = "";
   const nodeEnv = source.NODE_ENV ?? "";
   const rawPort = source.PORT ?? "";
 
   const errors: string[] = [];
 
   let validDatabaseUrl = false;
+
+  try {
+    databaseUrl =
+      resolveSecretSource(
+        source,
+        "DATABASE_URL",
+        "DATABASE_URL_FILE"
+      ) ?? "";
+  } catch (error) {
+    errors.push(
+      error instanceof Error
+        ? error.message
+        : "Invalid DATABASE_URL configuration"
+    );
+  }
+
+  try {
+    jwtSecret =
+      resolveSecretSource(
+        source,
+        "JWT_SECRET",
+        "JWT_SECRET_FILE"
+      ) ?? "";
+  } catch (error) {
+    errors.push(
+      error instanceof Error
+        ? error.message
+        : "Invalid JWT_SECRET configuration"
+    );
+  }
 
   try {
     const url = new URL(databaseUrl);
@@ -38,7 +71,10 @@ export function parseEnvironment(
 
   if (
     !jwtSecret.trim() ||
-    Buffer.byteLength(jwtSecret, "utf8") < 32
+    jwtSecret.includes("\0") ||
+    jwtSecret.includes("\r") ||
+    jwtSecret.includes("\n") ||
+    Buffer.byteLength(jwtSecret, "utf8") < JWT_MINIMUM_BYTES
   ) {
     errors.push("JWT_SECRET must contain at least 32 bytes");
   }

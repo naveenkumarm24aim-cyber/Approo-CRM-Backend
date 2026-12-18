@@ -154,6 +154,8 @@ try {
 
   for (const name of [
     "DATABASE_URL",
+    "DATABASE_URL_FILE",
+    "JWT_SECRET_FILE",
     "APPROO_ADMIN_TEST_URL",
     "APPROO_TEST_MIGRATION_URL",
     "APPROO_TEST_DATABASE_URL",
@@ -270,6 +272,10 @@ try {
   // The test process receives the restricted runtime
   // credentials, not the administrator connection URL.
 
+  const testEnvironment = { ...process.env };
+  delete testEnvironment.DATABASE_URL_FILE;
+  delete testEnvironment.JWT_SECRET_FILE;
+
   const result = spawnSync(
     process.execPath,
     [
@@ -281,7 +287,7 @@ try {
     ],
     {
       env: {
-        ...process.env,
+        ...testEnvironment,
         NODE_ENV: "test",
         DATABASE_URL: runtimeUrl.toString(),
         JWT_SECRET: randomBytes(32).toString("hex"),
@@ -325,7 +331,7 @@ try {
     assert.equal(report.tests.failed, 0);
     assert.equal(report.tests.skipped, 0);
     assert.equal(report.tests.cancelled, 0);
-    assert.ok(report.tests.tests >= 167);
+    assert.ok(report.tests.tests >= 174);
 
     assert.ok(report.totals.totalLineCount > 0);
     assert.ok(report.totals.totalBranchCount > 0);

@@ -26,6 +26,7 @@
 # Never include local environment files
 **/.env
 **/.env.*
+!/.env.docker.secrets.example
 **/.npmrc
 
 # Exclude private keys and credentials
@@ -57,6 +58,9 @@ src/generated
 **/*.dump
 **/*.zip
 **/*.tmp
+**/*.secret
+**/*.secrets
+**/.approo-secrets/**
 **/.DS_Store
 **/Thumbs.db
 

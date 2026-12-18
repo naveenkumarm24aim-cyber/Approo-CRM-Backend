@@ -13,3 +13,21 @@ Thumbs.db
 
 # Docker environment template
 !/.env.docker.example
+!/.env.docker.secrets.example
+
+# Local file-backed secret material
+.approo-secrets/
+**/*.secret
+**/*.secrets
+
+# Credentials, private keys and database backups
+*.credentials
+*credentials*.xml
+*.pem
+*.key
+*.pfx
+*.p12
+*.dump
+*.backup
+*.bak
+*.sql.gz
