@@ -8,7 +8,7 @@ Approo is a REST API for configurable, multi-step business request approvals. It
 - OpenAPI 3.1 description with **50 operations** in `docs/openapi.json`
 - Five Prisma migrations and nine application data models
 - Local Docker Compose and file-backed secret candidate configurations
-- Latest manually verified suite: **174/174 passed**, zero failed/skipped/cancelled; **96.17% line, 85.61% branch, 99.40% function coverage**.
+- Latest manually verified suite: **177/177 passed**, zero failed/skipped/cancelled; **96.15% line, 85.74% branch, 99.40% function coverage**.
 - This session verified original database counts, existing API health, and an isolated file-secret Docker rehearsal. See the [release verification report](docs/portfolio/automated-testing.md).
 
 ## Run locally
@@ -52,4 +52,4 @@ The integration runner is safety-locked to the dedicated `approo_test_db` databa
 
 ## Delivery notes
 
-See [installation](docs/portfolio/installation.md), [Docker deployment](docs/portfolio/docker-deployment.md), and [troubleshooting](docs/portfolio/troubleshooting.md). The [client delivery package](client-delivery/README.md) points to the sanitized overview, OpenAPI contract, configuration templates, and release notes. No commit, push, publication, or live activation was performed.
+See [installation](docs/portfolio/installation.md), [Docker deployment](docs/portfolio/docker-deployment.md), and [troubleshooting](docs/portfolio/troubleshooting.md). The [client delivery package](client-delivery/README.md) points to the sanitized overview, OpenAPI contract, configuration templates, and release notes. The v1.0.0 portfolio source has been published to GitHub. Production deployment remains on hold pending container security remediation.
